@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard de Projetos - SKY Pro</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400..900;1,400..900&display=swap"
+        rel="stylesheet" />
+    <!-- Material Symbols Outlined -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+        rel="stylesheet" />
+    <!-- html2canvas for DOM capture -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#dc2626", // Red 600 - Promotional, Energetic
+                        "primary-hover": "#b91c1c", // Red 700
+                        "secondary": "#f97316", // Orange 500 - Action / Attention
+                        "background-light": "#f8fafc", // Slate 50 - Clean SaaS Background
+                        "background-dark": "#0f172a", // Slate 900
+                        "surface-light": "#ffffff",
+                        "surface-dark": "#1e293b", // Slate 800
+                        "text-light": "#0f172a", // Slate 900 - High contrast
+                        "text-dark": "#f8fafc", // Slate 50
+                        "text-muted-light": "#64748b", // Slate 500
+                        "text-muted-dark": "#94a3b8", // Slate 400
+                        "border-light": "#e2e8f0", // Slate 200
+                        "border-dark": "#334155", // Slate 700
+                        "preview-bg": "#1a1a1a",
+                        "preview-card": "#0f0f0f",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.375rem", // 6px
+                        "lg": "0.5rem",   // 8px
+                        "xl": "0.75rem",  // 12px
+                        "2xl": "1rem",    // 16px
+                        "full": "9999px"
+                    },
+                    boxShadow: {
+                        "card": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+                        "card-hover": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.05)",
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+
+        .minimap-indicator {
+            border: 2px solid #2b8cee;
+            background: rgba(43, 140, 238, 0.1);
+        }
+
+        .canvas-grid {
+            background-image: radial-gradient(#d1d5db 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .dark .canvas-grid {
+            background-image: radial-gradient(#334155 1px, transparent 0);
+        }
+
+        .template-card:hover .overlay {
+            opacity: 1;
+        }
+
+        .seasonal-badge {
+            @apply absolute top-3 right-3 px-2 py-1 bg-yellow-400 text-black text-[10px] font-bold rounded shadow-sm z-10;
+        }
+
+        .premium-badge {
+            @apply absolute top-3 left-3 px-2.5 py-1 bg-gradient-to-r from-amber-400 to-orange-500 text-white text-[10px] font-bold rounded uppercase tracking-wider shadow-md z-10;
+        }
+
+        .summer-gradient {
+            background: linear-gradient(135deg, #fbbf24 0%, #f97316 100%);
+        }
+
+        .default-gradient {
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+        }
+
+        .christmas-gradient {
+            background: linear-gradient(135deg, #dc2626 0%, #15803d 100%);
+        }
+
+        .popover-shadow {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            height: 4px;
+            background: #e2e8f0;
+            border-radius: 2px;
+        }
+
+        .dark input[type="range"] {
+            background: #334155;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #2b8cee;
+            cursor: pointer;
+            border: 2px solid white;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        .ruler-horizontal {
+            height: 24px;
+            width: 100%;
+            border-bottom: 1px solid #cbd5e1;
+            background: #f1f5f9;
+            font-size: 9px;
+            color: #64748b;
+            cursor: crosshair;
+        }
+
+        .dark .ruler-horizontal {
+            background: #1e293b;
+            border-bottom: 1px solid #334155;
+            color: #94a3b8;
+        }
+
+        .ruler-vertical {
+            width: 24px;
+            height: 100%;
+            border-right: 1px solid #cbd5e1;
+            background: #f1f5f9;
+            font-size: 9px;
+            color: #64748b;
+            cursor: crosshair;
+        }
+
+        .dark .ruler-vertical {
+            background: #1e293b;
+            border-right: 1px solid #334155;
+            color: #94a3b8;
+        }
+
+        .ruler-corner {
+            width: 24px;
+            height: 24px;
+            background: #e2e8f0;
+            border-bottom: 1px solid #cbd5e1;
+            border-right: 1px solid #cbd5e1;
+            z-index: 50;
+        }
+
+        .dark .ruler-corner {
+            background: #334155;
+            border-color: #475569;
+        }
+
+        .guide-h {
+            position: absolute;
+            left: 24px;
+            right: 0;
+            height: 1px;
+            background-color: #06b6d4;
+            cursor: ns-resize;
+            z-index: 40;
+        }
+
+        .guide-h::after {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: 0;
+            right: 0;
+            height: 9px;
+        }
+
+        .guide-v {
+            position: absolute;
+            top: 24px;
+            bottom: 0;
+            width: 1px;
+            background-color: #06b6d4;
+            cursor: ew-resize;
+            z-index: 40;
+        }
+
+        .guide-v::after {
+            content: '';
+            position: absolute;
+            left: -4px;
+            top: 0;
+            bottom: 0;
+            width: 9px;
+        }
+
+        .layer-item.selected {
+            background-color: rgba(43, 140, 238, 0.1);
+            border-color: rgba(43, 140, 238, 0.3);
+        }
+
+        .dark .layer-item.selected {
+            background-color: rgba(43, 140, 238, 0.1);
+            border-color: rgba(43, 140, 238, 0.2);
+        }
+
+        .layer-item:hover .drag-handle {
+            opacity: 1;
+        }
+
+        .preview-shadow {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .floating-bar {
+            backdrop-filter: blur(12px);
+            background-color: rgba(31, 41, 55, 0.8);
+        }
+
+        .page-curl {
+            position: relative;
+        }
+
+        .page-curl::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 0 0 40px 40px;
+            border-color: transparent transparent #e2e8f0 transparent;
+            box-shadow: -2px -2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .checkerboard-bg {
+            background-image:
+                linear-gradient(45deg, #e5e7eb 25%, transparent 25%),
+                linear-gradient(-45deg, #e5e7eb 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #e5e7eb 75%),
+                linear-gradient(-45deg, transparent 75%, #e5e7eb 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+
+        .dark .checkerboard-bg {
+            background-image:
+                linear-gradient(45deg, #334155 25%, transparent 25%),
+                linear-gradient(-45deg, #334155 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #334155 75%),
+                linear-gradient(-45deg, transparent 75%, #334155 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+    </style>
+
+    <link rel="stylesheet" href="/index.css">
+    <script type="importmap">
+{
+  "imports": {
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "react": "https://esm.sh/react@^19.2.3"
+  }
+}
+</script>
+  <script type="module" crossorigin src="/assets/index-BsaHI-Of.js"></script>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark font-display text-text-light dark:text-text-dark min-h-screen">
+    <div id="root"></div>
+</body>
+
+</html>

@@ -1,0 +1,100 @@
+
+import React, { useState } from 'react';
+import { TemplateFolder } from '../types';
+
+interface TemplateSidebarProps {
+    onGoToDashboard: () => void;
+    folders?: TemplateFolder[];
+    currentFolderId?: number | null;
+    onSelectFolder?: (folderId: number | null) => void;
+    onMoveTemplate?: (templateId: number, targetFolderId: number | null) => void;
+}
+
+const TemplateSidebar: React.FC<TemplateSidebarProps> = ({
+    onGoToDashboard,
+    folders = [],
+    currentFolderId,
+    onSelectFolder
+}) => {
+    const [isTemplatesExpanded, setIsTemplatesExpanded] = useState(true);
+
+    return (
+        <aside className="w-64 flex-col border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-background-dark hidden lg:flex">
+            <div className="p-6 flex items-center gap-3">
+                <div className="size-8 bg-primary rounded-lg flex items-center justify-center text-white">
+                    <span className="material-symbols-outlined">auto_awesome_motion</span>
+                </div>
+                <div>
+                    <h1 className="text-base font-bold leading-none dark:text-white">EncarteBuilder</h1>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Editor Profissional</p>
+                </div>
+            </div>
+            <nav className="flex-1 px-4 space-y-1 overflow-y-auto">
+                <a onClick={(e) => { e.preventDefault(); onGoToDashboard(); }} className="flex items-center gap-3 px-3 py-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer">
+                    <span className="material-symbols-outlined text-[22px]">dashboard</span>
+                    <span className="text-sm font-medium">Dashboard</span>
+                </a>
+                <a onClick={(e) => { e.preventDefault(); onGoToDashboard(); }} className="flex items-center gap-3 px-3 py-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer">
+                    <span className="material-symbols-outlined text-[22px]">folder</span>
+                    <span className="text-sm font-medium">Meus Projetos</span>
+                </a>
+
+                {/* Templates Section with Submenu */}
+                <div>
+                    <button
+                        onClick={() => {
+                            setIsTemplatesExpanded(!isTemplatesExpanded);
+                            if (onSelectFolder) onSelectFolder(null);
+                        }}
+                        className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg transition-colors ${currentFolderId === null
+                            ? 'bg-primary/10 text-primary'
+                            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                            }`}
+                    >
+                        <div className="flex items-center gap-3">
+                            <span className="material-symbols-outlined text-[22px]" style={{ fontVariationSettings: currentFolderId === null ? "'FILL' 1" : "'FILL' 0" }}>grid_view</span>
+                            <span className="text-sm font-medium">Templates</span>
+                        </div>
+                        <span className={`material-symbols-outlined text-sm transition-transform ${isTemplatesExpanded ? 'rotate-180' : ''}`}>
+                            expand_more
+                        </span>
+                    </button>
+
+                    {/* Folder Submenu */}
+                    {isTemplatesExpanded && folders.length > 0 && (
+                        <div className="ml-6 mt-1 space-y-0.5 border-l-2 border-slate-200 dark:border-slate-700 pl-3">
+                            {folders.map(folder => (
+                                <button
+                                    key={folder.id}
+                                    onClick={() => onSelectFolder && onSelectFolder(folder.id)}
+                                    className={`w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-left transition-colors ${currentFolderId === folder.id
+                                        ? 'bg-primary/10 text-primary font-medium'
+                                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                        }`}
+                                >
+                                    <span className="material-symbols-outlined text-[18px]">folder</span>
+                                    <span className="text-xs truncate">{folder.name}</span>
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                </div>
+
+                <a href="#" className="flex items-center gap-3 px-3 py-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">
+                    <span className="material-symbols-outlined text-[22px]">settings</span>
+                    <span className="text-sm font-medium">Configurações</span>
+                </a>
+            </nav>
+            <div className="p-4 border-t border-slate-200 dark:border-slate-800">
+                <div className="flex items-center gap-3 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50">
+                    <div className="size-9 rounded-full bg-slate-300 bg-cover bg-center" style={{ backgroundImage: "url('https://lh3.googleusercontent.com/aida-public/AB6AXuBJ3Rvpw7mYBZUOnqnrqwraaUfnxSuHiluRj0ws6cdiUOmF2hakxClBlcia5pR6PsWrz3cA7kUH7TYLSdwWQ6fCsoxn_fPejucnsX4kJsGaEs4GxcBraEYBdVfUDpD4LxjjJ7LDEVKk97zt3t3sc1u-sWJ7gxlulGGRaqH9bqXDgb6NHnkZ3pqfBOYDlAYqMBhxVK-wb9bMdDgYz3THvaNa_G68zX3wOOnZE5Fxn053iOYwhB3kLuOJ8nw3DPnDx61hx3CO-oSJqwPw')" }}></div>
+                    <div className="overflow-hidden">
+                        <p className="text-xs font-semibold truncate dark:text-white">Ricardo Mendes</p>
+                        <p className="text-[10px] text-slate-500 truncate">Plano Pro</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    );
+};
+export default TemplateSidebar;

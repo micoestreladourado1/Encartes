@@ -51,9 +51,8 @@ export const settingsService = {
             if (settings.logoUrl !== undefined) payload.logo_url = settings.logoUrl;
             if (settings.brandColorPrimary !== undefined) payload.brand_color_primary = settings.brandColorPrimary;
             if (settings.brandColorSecondary !== undefined) payload.brand_color_secondary = settings.brandColorSecondary;
-            if (settings.defaultAuthor !== undefined) payload.default_author = settings.defaultAuthor;
-
             if (includeProfile) {
+                if (settings.defaultAuthor !== undefined) payload.default_author = settings.defaultAuthor;
                 if (settings.fullName !== undefined) payload.full_name = settings.fullName;
                 if (settings.avatarUrl !== undefined) payload.avatar_url = settings.avatarUrl;
                 if (settings.planName !== undefined) payload.plan_name = settings.planName;

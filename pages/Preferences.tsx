@@ -6,9 +6,12 @@ interface PreferencesProps {
     onGoToDashboard: () => void;
     onGoToLibrary: () => void;
     onGoToTemplates: () => void;
+    onGoToScheduler: () => void;
+    onGoToSubscription: () => void;
     onGoToHelp: () => void;
     onSettingsSaved?: () => void; // NOVO
     userSettings?: UserSettings | null;
+    onLogout?: () => void;
 }
 
 const Preferences: React.FC<PreferencesProps> = ({
@@ -16,16 +19,21 @@ const Preferences: React.FC<PreferencesProps> = ({
     onGoToLibrary,
     onGoToTemplates,
     onGoToScheduler,
+    onGoToSubscription,
     onGoToHelp,
     onSettingsSaved,
-    userSettings
+    userSettings,
+    onLogout
 }) => {
     const [settings, setSettings] = useState<UserSettings>({
         storeName: '',
         logoUrl: '',
         brandColorPrimary: '#FF5F05',
         brandColorSecondary: '#000000',
-        defaultAuthor: 'Ricardo Mendes'
+        defaultAuthor: 'Ricardo Mendes',
+        fullName: '',
+        avatarUrl: '',
+        planName: ''
     });
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -104,6 +112,7 @@ const Preferences: React.FC<PreferencesProps> = ({
                 onGoToPreferences={() => { }} // Já estamos aqui
                 onGoToHelp={onGoToHelp}
                 userSettings={settings} // REATIVO: Atualiza enquanto digita
+                onLogout={onLogout}
             />
 
             <main className="flex-1 overflow-y-auto p-8 md:p-12">
@@ -189,12 +198,59 @@ const Preferences: React.FC<PreferencesProps> = ({
                                     </div>
                                     <div>
                                         <label className="block text-xs font-black uppercase mb-2 tracking-widest">Plano Atual</label>
-                                        <input
-                                            type="text"
-                                            value={settings.planName}
-                                            disabled
-                                            className="w-full bg-slate-50 dark:bg-slate-950 border-2 border-slate-200 dark:border-slate-800 p-3 font-mono opacity-60 cursor-not-allowed"
-                                        />
+
+                                        {/* Status Card - Frontend Specialist Style */}
+                                        <div className={`w-full p-4 border-4 transition-all relative group overflow-hidden ${userSettings?.planName === 'Premium'
+                                            ? 'bg-black dark:bg-white border-black dark:border-white text-white dark:text-black'
+                                            : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-500'
+                                            }`}>
+                                            <div className="flex items-center justify-between relative z-10">
+                                                <div className="flex flex-col">
+                                                    <span className="text-[10px] font-mono uppercase tracking-widest opacity-80 mb-1">
+                                                        {userSettings?.planName === 'Premium' ? 'Assinatura Ativa' : 'Assinatura Inativa'}
+                                                    </span>
+                                                    <span className={`text-2xl font-black uppercase tracking-tighter leading-none ${userSettings?.planName === 'Premium' ? 'text-white dark:text-black' : 'text-slate-900 dark:text-white'
+                                                        }`}>
+                                                        {userSettings?.planName === 'Premium' ? 'Sky Premium' : 'Plano Gratuito'}
+                                                    </span>
+                                                </div>
+
+                                                {userSettings?.planName === 'Premium' ? (
+                                                    <div className="size-10 flex items-center justify-center bg-green-400 text-black rounded-full animate-pulse">
+                                                        <span className="material-symbols-outlined text-xl">check_circle</span>
+                                                    </div>
+                                                ) : (
+                                                    <div className="size-10 flex items-center justify-center bg-slate-200 dark:bg-slate-800 rounded-full">
+                                                        <span className="material-symbols-outlined text-xl">lock</span>
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            {/* Action Button */}
+                                            <div className="mt-4 pt-4 border-t border-current opacity-90">
+                                                {userSettings?.planName === 'Premium' ? (
+                                                    <button className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest hover:text-green-400 transition-colors">
+                                                        <span>Gerenciar Assinatura</span>
+                                                        <span className="material-symbols-outlined text-sm">open_in_new</span>
+                                                    </button>
+                                                ) : (
+                                                    <button
+                                                        onClick={onGoToSubscription}
+                                                        className="w-full py-3 bg-primary hover:bg-orange-600 text-white font-black uppercase tracking-widest text-xs flex items-center justify-center gap-2 shadow-lg hover:shadow-orange-500/50 transition-all hover:scale-[1.02] active:scale-95"
+                                                    >
+                                                        <span>Fazer Upgrade Agora</span>
+                                                        <span className="material-symbols-outlined text-sm">rocket_launch</span>
+                                                    </button>
+                                                )}
+                                            </div>
+
+                                            {/* Decorative Background */}
+                                            {userSettings?.planName === 'Premium' && (
+                                                <div className="absolute -right-6 -bottom-10 opacity-10 rotate-12 pointer-events-none">
+                                                    <span className="material-symbols-outlined text-9xl">workspace_premium</span>
+                                                </div>
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
 

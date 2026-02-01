@@ -123,6 +123,14 @@ const QuickEditorCanvas: React.FC<QuickEditorCanvasProps> = ({
             cardNameBg: 'bg-[#2a2a2a]',
             cardPriceBg: 'bg-amber-400',
             priceText: 'text-black'
+        },
+        summer: { // Verão Premium
+            headerBg: '#ff6f00',
+            headerGradient: 'linear-gradient(135deg, #ff8f00 0%, #ff6f00 100%)',
+            cardBorder: 'border-orange-500',
+            cardNameBg: 'bg-orange-50',
+            cardPriceBg: 'bg-yellow-400',
+            priceText: 'text-orange-900'
         }
     };
 
@@ -368,11 +376,11 @@ const QuickEditorCanvas: React.FC<QuickEditorCanvasProps> = ({
                                     >
                                         <div
                                             onClick={() => !isPreview && onSelectProduct?.(product.id)}
-                                            className={`relative transition-all bg-white ${!isPreview ? 'cursor-pointer' : ''} h-full flex flex-col group/card border-2 ${!isPreview && selectedProductId === product.id ? 'border-primary ring-8 ring-primary/10 z-30' :
-                                                product.yellowBorder ? 'border-[6px] border-yellow-400 ring-8 ring-yellow-400/30 z-10 shadow-[0_0_25px_rgba(250,204,21,0.5)]' :
-                                                    selectedBoxes === 'modern' ? 'border-slate-200' :
+                                            className={`relative transition-all bg-white ${!isPreview ? 'cursor-pointer' : ''} h-full flex flex-col group/card border-2 ${!isPreview && selectedProductId === product.id ? 'border-primary ring-[12px] ring-primary/10 z-30' :
+                                                product.yellowBorder ? 'border-[8px] border-yellow-400 ring-[10px] ring-yellow-400/20 z-10 shadow-[0_20px_50px_rgba(234,179,8,0.3)] scale-[1.02]' :
+                                                    selectedBoxes === 'modern' ? 'border-slate-100 hover:border-slate-300' :
                                                         selectedBoxes === 'classic' ? (selectedColors === 'dark' ? 'border-amber-400' : 'border-blue-600') : currentPalette.cardBorder
-                                                } ${isEmpty ? 'opacity-80' : ''}`}
+                                                } ${isEmpty ? 'opacity-80' : ''} rounded-sm overflow-hidden`}
                                         >
                                             <div className={`${selectedBoxes === 'modern' ? 'bg-transparent border-none px-4 pt-4' :
                                                 selectedBoxes === 'classic' ? (selectedColors === 'dark' ? 'bg-[#333]' : 'bg-slate-50') + ' border-b-2 border-slate-200 px-2 py-1' :

@@ -47,7 +47,12 @@ const Sidebar: React.FC<SidebarProps> = ({ onGoToLibrary, onGoToTemplates, onGoT
                         <span className="material-symbols-outlined text-2xl">auto_awesome_motion</span>
                     </div>
                     <div className="flex flex-col">
-                        <h1 className="text-text-light dark:text-white text-lg font-bold leading-tight tracking-tight">SKY Pro</h1>
+                        <div className="flex items-center gap-1.5">
+                            <h1 className="text-text-light dark:text-white text-lg font-bold leading-tight tracking-tight">SKY Pro</h1>
+                            {userSettings?.planName === 'Premium' && (
+                                <span className="bg-primary/10 text-primary text-[9px] font-black px-1.5 py-0.5 rounded-md uppercase tracking-widest border border-primary/20">Pro</span>
+                            )}
+                        </div>
                         <p className="text-text-muted-light dark:text-text-muted-dark text-[11px] font-medium uppercase tracking-wider">Editor De Encartes</p>
                     </div>
                 </div>
@@ -73,6 +78,24 @@ const Sidebar: React.FC<SidebarProps> = ({ onGoToLibrary, onGoToTemplates, onGoT
                 <div className="text-xs font-semibold text-text-muted-light dark:text-text-muted-dark uppercase tracking-wider px-3 mb-2">Configurações</div>
                 <SidebarItem icon="settings" label="Preferências" onClick={(e) => { e.preventDefault(); onGoToPreferences(); }} />
                 <SidebarItem icon="help" label="Ajuda e Suporte" onClick={(e) => { e.preventDefault(); onGoToHelp(); }} />
+
+                {/* Upgrade Banner for Free Users */}
+                {userSettings?.planName !== 'Premium' && (
+                    <div className="mt-6 mx-3 p-4 bg-gradient-to-br from-slate-900 to-slate-800 rounded-2xl border border-white/10 shadow-xl relative overflow-hidden group">
+                        <div className="relative z-10">
+                            <p className="text-[10px] font-black uppercase tracking-widest text-primary mb-1">Acesso Premium</p>
+                            <p className="text-white text-xs font-bold leading-tight mb-3">Libere exportação e recursos exclusivos.</p>
+                            <button
+                                onClick={onGoToTemplates} // Redireciona para templates para iniciar fluxo
+                                className="w-full py-2 bg-primary text-white text-[10px] font-black uppercase tracking-widest rounded-lg hover:scale-[1.02] active:scale-95 transition-all"
+                            >
+                                Assinar Agora
+                            </button>
+                        </div>
+                        {/* Decorative background */}
+                        <div className="absolute -right-4 -bottom-4 size-20 bg-primary/20 rounded-full blur-2xl group-hover:bg-primary/30 transition-all" />
+                    </div>
+                )}
             </nav>
 
             {/* User Profile with Dropdown */}

@@ -12,6 +12,8 @@ import QuickEditorSettingsPanel from '../components/QuickEditorSettingsPanel';
 import { libraryService } from '../services/libraryService';
 import { projectService } from '../services/projectService';
 import { settingsService } from '../services/settingsService';
+import { supabase } from '../supabaseClient';
+import PaywallModal from '../components/PaywallModal';
 
 const initialLibraryItems: LibraryProduct[] = [
     { id: 'picanha', name: 'Picanha Bovina Maturatta', imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuA4BlMqjzJhyD4XpF6EgtJvoMmxs75wHc3sngVQr7Iiv7M05xNVzeiUhGdmfgQokwcsp1WvfLVh2KXbzgQVFMdTwCuP8wyDSfaZVNnru4-HFvAXwU6dcvfAHahwwHO4eLOakj0lZxmh1LoqBGs8rE9cBvVnn2wGPcCtuGQ-rO3fpO_pu4z3_1cSM03-qb84AyMOIunihMe0BRoSjemf9nkNvwVE2l0qqT_m2xofmVZSgXkUbRXCM1DJOsa4K3aowj2caNB1kWoCN9fu', price: { main: '89', cents: '90', unit: 'Kg' } },
@@ -69,6 +71,10 @@ const QuickEditor: React.FC<QuickEditorProps> = ({ template, products, onProduct
     const [selectedFooter, setSelectedFooter] = useState<string>('round-large');
     const [zoom, setZoom] = useState<string>('auto');
     const [isInitialLoad, setIsInitialLoad] = useState(true);
+    const [isPro, setIsPro] = useState(false);
+    const [isCheckingSub, setIsCheckingSub] = useState(true);
+    const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+    const [isSubscribing, setIsSubscribing] = useState(false);
 
     // Determine default model based on template category or initial override
     const getDefaultModelId = () => {
@@ -83,22 +89,38 @@ const QuickEditor: React.FC<QuickEditorProps> = ({ template, products, onProduct
 
 
     useEffect(() => {
-        const fetchSettings = async () => {
-            try {
-                const settings = await settingsService.getSettings();
-                if (settings && settings.storeName) {
-                    // Only apply if current storeName is the default placeholder or empty
-                    setStoreName(prev =>
-                        (prev === 'SUPERMERCADO EXEMPLO - UNIDADE CENTRO' || !prev)
-                            ? settings.storeName : prev
-                    );
+        const checkSubscription = async () => {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session) {
+                const { data: profile } = await supabase
+                    .from('profiles')
+                    .select('subscription_status')
+                    .eq('id', session.user.id)
+                    .single();
+
+                if (profile && profile.subscription_status === 'active') {
+                    setIsPro(true);
                 }
-            } catch (error) {
-                console.error("Failed to fetch settings in QuickEditor", error);
             }
+            setIsCheckingSub(false);
         };
-        fetchSettings();
+        checkSubscription();
     }, []);
+
+    const handleSubscribe = async () => {
+        setIsSubscribing(true);
+        try {
+            const { data, error } = await supabase.functions.invoke('stripe-checkout');
+            if (error) throw error;
+            if (data?.url) {
+                window.location.href = data.url;
+            }
+        } catch (error) {
+            console.error('Error starting checkout:', error);
+            alert('Erro ao iniciar o checkout. Tente novamente.');
+            setIsSubscribing(false);
+        }
+    };
 
     // ... existing effects ...
     useEffect(() => {
@@ -117,9 +139,17 @@ const QuickEditor: React.FC<QuickEditorProps> = ({ template, products, onProduct
 
     useEffect(() => {
         try {
-            localStorage.setItem('encarteBuilder_libraryItems', JSON.stringify(libraryItems));
-        } catch (error) {
-            console.error("Failed to save library items to localStorage", error);
+            const dataToSave = JSON.stringify(libraryItems);
+            // Safe check for quota before trying to save
+            localStorage.setItem('encarteBuilder_libraryItems', dataToSave);
+        } catch (error: any) {
+            if (error.name === 'QuotaExceededError' || error.message.includes('quota')) {
+                console.warn("Local storage limit reached. Some items were not saved offline.");
+                // Optional: Notify user with a toast or subtle alert if critical
+                // alert("Atenção: Limite de armazenamento local atingido. Alguns itens da biblioteca podem não ser salvos offline."); 
+            } else {
+                console.error("Failed to save library items to localStorage", error);
+            }
         }
     }, [libraryItems]);
 
@@ -214,7 +244,7 @@ const QuickEditor: React.FC<QuickEditorProps> = ({ template, products, onProduct
 
             // 2. Handle Product Images
             const productsToSave = JSON.parse(JSON.stringify(products));
-            console.log('[SAVE] Products to save (before upload):', productsToSave.map(p => ({ id: p.id, name: p.name, imageUrl: p.imageUrl?.substring(0, 100) })));
+            console.log('[SAVE] Products to save (before upload):', productsToSave.map((p: any) => ({ id: p.id, name: p.name, imageUrl: p.imageUrl?.substring(0, 100) })));
 
             for (const product of productsToSave) {
                 if (product.imageUrl && product.imageUrl.startsWith('data:')) {
@@ -229,7 +259,7 @@ const QuickEditor: React.FC<QuickEditorProps> = ({ template, products, onProduct
                 }
             }
 
-            console.log('[SAVE] Products to save (after upload):', productsToSave.map(p => ({ id: p.id, name: p.name, imageUrl: p.imageUrl?.substring(0, 100) })));
+            console.log('[SAVE] Products to save (after upload):', productsToSave.map((p: any) => ({ id: p.id, name: p.name, imageUrl: p.imageUrl?.substring(0, 100) })));
 
             // Update local state so we don't re-upload on next immediate save
             onProductsChange(productsToSave);
@@ -248,7 +278,7 @@ const QuickEditor: React.FC<QuickEditorProps> = ({ template, products, onProduct
             console.log('[SAVE] Project data to save:', {
                 settings: currentSettings,
                 productsCount: productsToSave.length,
-                products: productsToSave.map(p => ({ id: p.id, name: p.name, imageUrl: p.imageUrl?.substring(0, 100) }))
+                products: productsToSave.map((p: any) => ({ id: p.id, name: p.name, imageUrl: p.imageUrl?.substring(0, 100) }))
             });
 
             const savedProject = await projectService.saveProject({
@@ -336,10 +366,18 @@ const QuickEditor: React.FC<QuickEditorProps> = ({ template, products, onProduct
     });
 
     const triggerPreview = () => {
+        if (!isPro) {
+            setShowUpgradeModal(true);
+            return;
+        }
         onGoToPreview(getCurrentSettings());
     };
 
     const triggerExport = () => {
+        if (!isPro) {
+            setShowUpgradeModal(true);
+            return;
+        }
         onGoToExport(getCurrentSettings());
     };
 
@@ -688,6 +726,7 @@ const QuickEditor: React.FC<QuickEditorProps> = ({ template, products, onProduct
                 </main>
                 <QuickEditorPropertiesPanel
                     product={selectedProduct}
+                    products={products}
                     onUpdate={handleProductUpdate}
                     layoutSettings={{
                         layout,
@@ -712,6 +751,13 @@ const QuickEditor: React.FC<QuickEditorProps> = ({ template, products, onProduct
                 />
             </div>
             <QuickEditorStatusBar isQrPanelOpen={isQrPanelOpen} isLayoutsPanelOpen={isLayoutsPanelOpen} isSettingsPanelOpen={isSettingsPanelOpen} />
+            {/* Paywall Modal */}
+            <PaywallModal
+                open={showUpgradeModal}
+                onClose={() => setShowUpgradeModal(false)}
+                onSubscribe={handleSubscribe}
+                subscribing={isSubscribing}
+            />
         </div>
     );
 };

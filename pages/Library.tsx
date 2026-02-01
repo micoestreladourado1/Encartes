@@ -23,10 +23,12 @@ interface LibraryProps {
     onGoToDashboard: () => void;
     onGoToTemplates: () => void;
     onGoToPreferences: () => void;
+    onGoToPreferences: () => void;
     userSettings: import('../services/settingsService').UserSettings | null;
+    onLogout?: () => void;
 }
 
-const Library: React.FC<LibraryProps> = ({ onGoToDashboard, onGoToTemplates, onGoToPreferences, userSettings }) => {
+const Library: React.FC<LibraryProps> = ({ onGoToDashboard, onGoToTemplates, onGoToPreferences, userSettings, onLogout }) => {
     const [items, setItems] = useState<RealItem[]>(mockRealItems);
     const [activeCategory, setActiveCategory] = useState('Itens Reais Salvos');
 
@@ -223,6 +225,7 @@ const Library: React.FC<LibraryProps> = ({ onGoToDashboard, onGoToTemplates, onG
                     categories={uniqueCategories}
                     onGoToPreferences={onGoToPreferences}
                     userSettings={userSettings}
+                    onLogout={onLogout}
                 />
                 <main className="flex-1 p-4 md:p-8 space-y-6 overflow-y-auto">
                     <div className="flex flex-col gap-1">

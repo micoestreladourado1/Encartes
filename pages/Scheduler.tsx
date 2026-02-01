@@ -13,9 +13,10 @@ interface SchedulerProps {
     onGoToDashboard: () => void;
     onGoToPreferences: () => void;
     userSettings: import('../services/settingsService').UserSettings | null;
+    onLogout?: () => void;
 }
 
-const Scheduler: React.FC<SchedulerProps> = ({ onGoToDashboard, onGoToPreferences, userSettings }) => {
+const Scheduler: React.FC<SchedulerProps> = ({ onGoToDashboard, onGoToPreferences, userSettings, onLogout }) => {
     const [currentDate, setCurrentDate] = useState(new Date());
     const [queuedFlyers, setQueuedFlyers] = useState<QueuedFlyer[]>([]);
     const [archivedFlyers, setArchivedFlyers] = useState<QueuedFlyer[]>([]);
@@ -220,6 +221,7 @@ const Scheduler: React.FC<SchedulerProps> = ({ onGoToDashboard, onGoToPreference
                         onOpenAddModal={() => setShowAddModal(true)}
                         onGoToPreferences={onGoToPreferences}
                         userSettings={userSettings}
+                        onLogout={onLogout}
                     />
                     <SchedulerCalendar
                         currentDate={currentDate}

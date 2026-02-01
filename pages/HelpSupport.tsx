@@ -8,6 +8,7 @@ interface HelpSupportProps {
     onGoToScheduler: () => void;
     onGoToPreferences: () => void;
     userSettings: import('../services/settingsService').UserSettings | null;
+    onLogout?: () => void;
 }
 
 interface FAQItem {
@@ -23,7 +24,8 @@ const HelpSupport: React.FC<HelpSupportProps> = ({
     onGoToTemplates,
     onGoToScheduler,
     onGoToPreferences,
-    userSettings
+    userSettings,
+    onLogout
 }) => {
     const [searchQuery, setSearchQuery] = useState('');
 
@@ -68,6 +70,7 @@ const HelpSupport: React.FC<HelpSupportProps> = ({
                 onGoToPreferences={onGoToPreferences}
                 onGoToHelp={() => { }} // Já estamos aqui
                 userSettings={userSettings}
+                onLogout={onLogout}
             />
 
             <main className="flex-1 overflow-y-auto overflow-x-hidden p-8 md:p-12 relative">

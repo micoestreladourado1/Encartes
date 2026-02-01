@@ -3,6 +3,7 @@ import { ProductOnCanvas, layoutModels, LayoutCategory } from '../types';
 
 interface QuickEditorPropertiesPanelProps {
     product: ProductOnCanvas | null;
+    products: ProductOnCanvas[];
     onUpdate: (productId: number, updates: Partial<ProductOnCanvas>) => void;
     layoutSettings: {
         layout: string;
@@ -28,11 +29,12 @@ interface QuickEditorPropertiesPanelProps {
 
 const QuickEditorPropertiesPanel: React.FC<QuickEditorPropertiesPanelProps> = ({
     product,
+    products,
     onUpdate,
     layoutSettings,
     onLayoutUpdate
 }) => {
-    const [activeTab, setActiveTab] = useState<'produto' | 'layout'>('layout');
+    const [activeTab, setActiveTab] = useState<'produto' | 'layout' | 'lista'>('layout');
     const categories: LayoutCategory[] = ['REDES SOCIAIS', 'ENCARTES', 'CARTAZES', 'TVs'];
 
     // Auto-switch to "Produto" tab only when a product is explicitly selected
@@ -85,6 +87,16 @@ const QuickEditorPropertiesPanel: React.FC<QuickEditorPropertiesPanelProps> = ({
                     Layout
                 </button>
                 <button
+                    onClick={() => setActiveTab('lista')}
+                    className={`flex-1 py-4 text-xs font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-2 ${activeTab === 'lista'
+                        ? 'text-primary border-b-2 border-primary bg-primary/5'
+                        : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
+                        }`}
+                >
+                    <span className="material-symbols-outlined text-lg">format_list_bulleted</span>
+                    Lista
+                </button>
+                <button
                     onClick={() => setActiveTab('produto')}
                     className={`flex-1 py-4 text-xs font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-2 ${activeTab === 'produto'
                         ? 'text-primary border-b-2 border-primary bg-primary/5'
@@ -96,7 +108,87 @@ const QuickEditorPropertiesPanel: React.FC<QuickEditorPropertiesPanelProps> = ({
                 </button>
             </div>
 
-            {activeTab === 'produto' && product ? (
+            {activeTab === 'lista' ? (
+                /* SECTION: BULK PRODUCT LIST (POWER ENTRY) */
+                <div className="flex-1 flex flex-col overflow-hidden">
+                    <div className="p-6 border-b border-slate-100 dark:border-slate-800 bg-slate-50/30 dark:bg-slate-800/10">
+                        <h2 className="text-sm font-bold text-slate-900 dark:text-white">Edição Rápida (Lista)</h2>
+                        <p className="text-slate-500 text-[10px] mt-0.5 font-medium uppercase tracking-tight">Edite todos os itens sem sair desta tela</p>
+                    </div>
+
+                    <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                        {products.map((p, index) => (
+                            <div
+                                key={p.id}
+                                className={`p-4 rounded-xl border transition-all ${product?.id === p.id
+                                    ? 'border-primary bg-primary/5 ring-1 ring-primary/20'
+                                    : 'border-slate-100 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900 shadow-sm'}`}
+                            >
+                                <div className="flex items-center gap-3 mb-3">
+                                    <div className="size-6 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center text-[10px] font-black text-slate-400">
+                                        {index + 1}
+                                    </div>
+                                    <input
+                                        className="flex-1 bg-transparent border-none p-0 text-xs font-bold text-slate-900 dark:text-slate-100 focus:ring-0 placeholder:text-slate-300"
+                                        placeholder="Nome do produto..."
+                                        value={p.name === 'Produto Vazio' ? '' : p.name}
+                                        onChange={(e) => onUpdate(p.id, { name: e.target.value })}
+                                    />
+                                </div>
+
+                                <div className="grid grid-cols-12 gap-2 items-center">
+                                    <div className="col-span-4 relative">
+                                        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400">R$</span>
+                                        <input
+                                            className="w-full h-8 pl-7 pr-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-xs font-black focus:ring-primary focus:border-primary"
+                                            value={p.price.main}
+                                            onChange={(e) => {
+                                                const newPrice = { ...p.price, main: e.target.value.replace(/[,.]/g, '') };
+                                                onUpdate(p.id, { price: newPrice });
+                                            }}
+                                        />
+                                    </div>
+                                    <div className="col-span-3 relative">
+                                        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400">,</span>
+                                        <input
+                                            className="w-full h-8 pl-4 pr-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-xs font-black focus:ring-primary focus:border-primary"
+                                            value={p.price.cents}
+                                            maxLength={2}
+                                            onChange={(e) => {
+                                                const newPrice = { ...p.price, cents: e.target.value.replace(/[,.]/g, '') };
+                                                onUpdate(p.id, { price: newPrice });
+                                            }}
+                                        />
+                                    </div>
+                                    <div className="col-span-5">
+                                        <select
+                                            className="w-full h-8 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-[10px] font-bold px-2 focus:ring-primary focus:border-primary appearance-none cursor-pointer"
+                                            value={p.price.unit}
+                                            onChange={(e) => {
+                                                const newPrice = { ...p.price, unit: e.target.value };
+                                                onUpdate(p.id, { price: newPrice });
+                                            }}
+                                        >
+                                            <option value="Unid">Unid</option>
+                                            <option value="Kg">Kg</option>
+                                            <option value="Litro">Litro</option>
+                                            <option value="Pote">Pote</option>
+                                            <option value="Garrafa">Garrafa</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/20">
+                        <div className="flex items-center gap-2 text-primary">
+                            <span className="material-symbols-outlined text-lg">bolt</span>
+                            <span className="text-[10px] font-bold uppercase tracking-wider">Modo Turbo Ativo</span>
+                        </div>
+                    </div>
+                </div>
+            ) : activeTab === 'produto' && product ? (
                 /* SECTION: PRODUCT EDITING */
                 <div className="flex-1 flex flex-col">
                     <div className="p-6 border-b border-slate-100 dark:border-slate-800 bg-slate-50/30 dark:bg-slate-800/10">
@@ -369,6 +461,7 @@ const QuickEditorPropertiesPanel: React.FC<QuickEditorPropertiesPanelProps> = ({
                                     <option value="intelligent">Inteligente</option>
                                     <option value="vibrant">Vibrante</option>
                                     <option value="dark">Escuro</option>
+                                    <option value="summer">Verão Premium</option>
                                 </select>
                             </section>
                         </div>

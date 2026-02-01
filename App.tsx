@@ -14,17 +14,20 @@ import Preview from './pages/Preview';
 import ItemSaverEditor from './pages/ItemSaverEditor';
 import Preferences from './pages/Preferences';
 import HelpSupport from './pages/HelpSupport';
+import Subscribe from './pages/Subscribe';
+import LandingPage from './pages/LandingPage';
 import { UserSettings, settingsService } from './services/settingsService';
 
 
 import { templateService } from './services/templateService';
 import { projectService } from './services/projectService';
+import { supabase } from './supabaseClient';
 
 // Projects will be loaded from database
 
 const initialMockTemplates: Template[] = [];
 
-type View = 'dashboard' | 'editor' | 'library' | 'templates' | 'quick-editor' | 'export' | 'scheduler' | 'precision-editor' | 'layer-editor' | 'preview' | 'item-saver-editor' | 'preferences' | 'help';
+type View = 'dashboard' | 'editor' | 'library' | 'templates' | 'quick-editor' | 'export' | 'scheduler' | 'precision-editor' | 'layer-editor' | 'preview' | 'item-saver-editor' | 'preferences' | 'help' | 'subscribe' | 'landing';
 
 const App: React.FC = () => {
     const [currentView, setCurrentView] = useState<View>('dashboard');
@@ -37,6 +40,7 @@ const App: React.FC = () => {
     const [templates, setTemplates] = useState<Template[]>([]);
     const [projects, setProjects] = useState<Project[]>([]);
     const [userSettings, setUserSettings] = useState<UserSettings | null>(null);
+    const [isPro, setIsPro] = useState(false);
 
     const loadProjects = async () => {
         try {
@@ -56,14 +60,40 @@ const App: React.FC = () => {
         }
     };
 
+    const checkSubscription = async () => {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session) {
+            const { data: profile } = await supabase
+                .from('profiles')
+                .select('subscription_status')
+                .eq('id', session.user.id)
+                .single();
+
+            if (profile && profile.subscription_status === 'active') {
+                setIsPro(true);
+            } else {
+                setIsPro(false);
+            }
+        }
+    };
+
     // Initial load for templates and settings
     React.useEffect(() => {
         const loadInitialData = async () => {
             try {
+                // Check session FIRST
+                const { data: { session } } = await supabase.auth.getSession();
+                if (!session) {
+                    setCurrentView('landing');
+                    return; // Stop loading other data if not logged in
+                }
+
+                // If logged in, load everything else
                 const fetchedTemplates = await templateService.getTemplates();
                 setTemplates(fetchedTemplates);
                 await loadProjects();
                 await loadSettings();
+                await checkSubscription();
             } catch (error) {
                 console.error('Error loading data in App:', error);
             }
@@ -253,6 +283,21 @@ const App: React.FC = () => {
         }
     };
 
+    const handleLogout = async () => {
+        const { error } = await supabase.auth.signOut();
+        if (error) {
+            console.error('Error logging out:', error);
+            alert('Erro ao sair da conta. Tente novamente.');
+        } else {
+            console.log('Logged out successfully');
+            setUserSettings(null);
+            setIsPro(false);
+            setProjects([]);
+            // Optional: Redirect to landing or specific view if needed
+            window.location.reload(); // Simple way to clear all state and re-check auth
+        }
+    };
+
     if (currentView === 'editor' && selectedProject) {
         return <Editor project={selectedProject} onGoBack={handleGoToDashboard} onGoToTemplates={handleGoToTemplates} onGoToExport={handleGoToExport} onGoToPreview={() => { /* Not implemented for this editor */ }} />;
     }
@@ -275,6 +320,7 @@ const App: React.FC = () => {
             onGoToTemplates={handleGoToTemplates}
             onGoToPreferences={handleGoToPreferences}
             userSettings={userSettings}
+            onLogout={handleLogout}
         />;
     }
 
@@ -288,6 +334,7 @@ const App: React.FC = () => {
             onDeleteTemplate={handleDeleteTemplate}
             onGoToPreferences={handleGoToPreferences}
             userSettings={userSettings}
+            onLogout={handleLogout}
         />;
     }
 
@@ -331,6 +378,7 @@ const App: React.FC = () => {
                 onGoToDashboard={handleGoToDashboard}
                 onGoToPreferences={handleGoToPreferences}
                 userSettings={userSettings}
+                onLogout={handleLogout}
             />;
         }
     }
@@ -341,9 +389,11 @@ const App: React.FC = () => {
             onGoToLibrary={handleGoToLibrary}
             onGoToTemplates={handleGoToTemplates}
             onGoToScheduler={handleGoToScheduler}
+            onGoToSubscription={() => setCurrentView('landing')}
             onGoToHelp={handleGoToHelp}
             onSettingsSaved={loadSettings}
             userSettings={userSettings}
+            onLogout={handleLogout}
         />;
     }
 
@@ -355,6 +405,7 @@ const App: React.FC = () => {
             onGoToScheduler={handleGoToScheduler}
             onGoToPreferences={handleGoToPreferences}
             userSettings={userSettings}
+            onLogout={handleLogout}
         />;
     }
 
@@ -365,15 +416,33 @@ const App: React.FC = () => {
         }
     }
 
+    if (currentView === 'subscribe') {
+        return <Subscribe onGoBack={() => {
+            if (previousView) {
+                setCurrentView(previousView);
+                setPreviousView(null);
+            } else {
+                handleGoToDashboard();
+            }
+        }} />;
+    }
+
+    if (currentView === 'landing') {
+        return <LandingPage
+            onStart={() => setCurrentView('subscribe')}
+            onGoToDashboard={handleGoToDashboard}
+        />;
+    }
+
 
     const handleDeleteProject = async (id: number) => {
         if (window.confirm('Tem certeza que deseja excluir este projeto?')) {
             try {
                 await projectService.deleteProject(id);
                 setProjects(prev => prev.filter(p => p.id !== id));
-            } catch (error) {
+            } catch (error: any) {
                 console.error('Error deleting project:', error);
-                alert('Erro ao excluir projeto. Tente novamente.');
+                alert(`Erro ao excluir projeto. Tente novamente: ${error.message || JSON.stringify(error)}`);
             }
         }
     };
@@ -433,6 +502,7 @@ const App: React.FC = () => {
         onGoToScheduler={handleGoToScheduler}
         onGoToPreferences={handleGoToPreferences}
         onGoToHelp={handleGoToHelp}
+        onLogout={handleLogout}
         onEditProject={handleEditProjectInfo}
         onDeleteProject={handleDeleteProject}
         onUpdateProjectStatus={handleUpdateProjectStatus}

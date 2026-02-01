@@ -7,6 +7,7 @@ import Toolbar from '../components/Toolbar';
 import ProjectGrid from '../components/ProjectGrid';
 import Pagination from '../components/Pagination';
 import { Project, ProjectStatus } from '../types';
+import SuccessSubscriptionModal from '../components/SuccessSubscriptionModal';
 
 interface DashboardProps {
     projects: Project[];
@@ -49,6 +50,18 @@ const Dashboard: React.FC<DashboardProps> = ({
     const [searchTerm, setSearchTerm] = React.useState<string>('');
     const [draggingProject, setDraggingProject] = React.useState<Project | null>(null);
     const [editingProject, setEditingProject] = React.useState<Project | null>(null);
+    const [showSuccessModal, setShowSuccessModal] = React.useState(false);
+
+    React.useEffect(() => {
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('checkout') === 'success') {
+            setShowSuccessModal(true);
+
+            // Remove the parameter from the URL without reloading
+            const newUrl = window.location.pathname + window.location.hash;
+            window.history.replaceState({}, '', newUrl);
+        }
+    }, []);
 
     const EditProjectModal = React.lazy(() => import('../components/EditProjectModal'));
 
@@ -166,6 +179,11 @@ const Dashboard: React.FC<DashboardProps> = ({
                         <Pagination total={projects.length} shown={filteredAndSortedProjects.length} />
                     </div>
                 </div>
+
+                <SuccessSubscriptionModal
+                    isOpen={showSuccessModal}
+                    onClose={() => setShowSuccessModal(false)}
+                />
             </main>
         </div>
     );
